@@ -31,7 +31,7 @@ for name in ['__init__.py', 'core.py', 'app.py', 'service.py']:
 for command, module, directory in [('airwave', 'app', 'bin'), ('airwaved', 'service', 'sbin')]:
     dest = base / directory / command
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(f'#!{python}\nimport sys\nsys.path.insert(0, {str(prefix + "/lib/airwave")!r})\nfrom airwave.{module} import main\nmain()\n')
+    dest.write_text(f'#!{python}\nimport sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, {str(prefix + "/lib/airwave")!r})\nfrom airwave.{module} import main\nmain()\n')
     dest.chmod(0o755)
     files.append(str(dest.relative_to(base)))
 put('share/airwaved.in', 'etc/rc.d/airwaved', 0o755, True)
