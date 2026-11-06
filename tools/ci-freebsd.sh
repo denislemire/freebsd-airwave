@@ -22,7 +22,7 @@ for name in ['org.freebsd.Airwave1.conf', 'org.freebsd.airwave.policy']:
     ET.parse('share/' + name)
 json.load(open('extension/metadata.json'))
 PY
-gjs -c 'const GLib = imports.gi.GLib; const [ok, data] = GLib.file_get_contents("extension/extension.js"); Reflect.parse(new TextDecoder().decode(data), {sourceType: "module"});'
+# The real Shell test below imports the ES module with the correct GNOME resources.
 # Real GTK4/libadwaita layout and screenshot, on a disposable X server.
 sh tools/with-xvfb.sh dbus-run-session -- env GSK_RENDERER=cairo PYTHONPATH=. python3.12 tools/test-ui.py
 sh tools/with-xvfb.sh dbus-run-session -- env PYTHONPATH=. python3.12 tools/test-shell.py
