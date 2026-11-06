@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Airwave
+Comment=Find your next connection
+Exec=airwave
+Icon=network-wireless
+Terminal=false
+Categories=GNOME;GTK;Network;Settings;
+Keywords=Wi-Fi;Wireless;FreeBSD;Network;
+StartupNotify=true

@@ -1,0 +1,14 @@
+#!/bin/sh
+# PROVIDE: airwaved
+# REQUIRE: NETWORKING dbus
+# KEYWORD: shutdown
+. /etc/rc.subr
+name=airwaved
+rcvar=airwaved_enable
+load_rc_config "$name"
+: ${airwaved_enable:=NO}
+: ${airwaved_interface:=wlan0}
+pidfile=/var/run/airwaved.pid
+command=/usr/sbin/daemon
+command_args="-p ${pidfile} -f /usr/bin/env AIRWAVE_INTERFACE=${airwaved_interface} %%PREFIX%%/sbin/airwaved"
+run_rc_command "$1"

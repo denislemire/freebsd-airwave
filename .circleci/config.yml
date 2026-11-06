@@ -1,0 +1,23 @@
+version: 2.1
+jobs:
+  freebsd-build-test-package:
+    machine:
+      image: freebsd-15.1:current
+    resource_class: freebsd.medium
+    steps:
+      - checkout
+      - run:
+          name: Install native FreeBSD dependencies
+          command: |
+            export PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+            sudo pkg install -y python311 py311-gobject3 gtk4 libadwaita polkit gjs gnome-shell xvfb-run xauth
+      - run:
+          name: Protocol, transaction, native GTK and package validation
+          command: sh tools/ci-freebsd.sh
+      - store_artifacts:
+          path: dist
+          destination: freebsd
+workflows:
+  build:
+    jobs:
+      - freebsd-build-test-package
