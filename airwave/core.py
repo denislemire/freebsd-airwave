@@ -122,9 +122,12 @@ class Control:
         status = self.status()
         profiles = self.profiles()
         current = decode_ssid(status.get('ssid', '')).hex()
+        key = status.get('key_mgmt', '')
+        current_security = 'wpa2' if 'PSK' in key else 'open' if key == 'NONE' else 'unsupported'
         networks = parse_scan(self.request('SCAN_RESULTS'))
         for item in networks:
             item['connected'] = (item['ssid_hex'] == current and
+                                 item['security'] == current_security and
                                  status.get('wpa_state') == 'COMPLETED')
             item['saved'] = any(ssid.hex() == item['ssid_hex'] for _, ssid, _ in profiles)
         networks.sort(key=lambda n: (not n['connected'], not n['saved'], -n['signal'], n['name']))

@@ -74,8 +74,12 @@ class Airwave(Adw.Application):
 
         def failed(error):
             self.ready()
-            self.message.set_text('Wi-Fi could not complete the request. ' +
-                                  str(error).split(': ', 1)[-1])
+            if isinstance(error, GLib.Error):
+                Gio.DBusError.strip_remote_error(error)
+                detail = error.message
+            else:
+                detail = 'The wireless service returned an invalid reply.'
+            self.message.set_text('Wi-Fi could not complete the request. ' + detail)
 
         def done(connection, result, data):
             try:

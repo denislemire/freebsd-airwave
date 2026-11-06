@@ -179,6 +179,17 @@ class CoreTests(unittest.TestCase):
             manager.restore_profiles()
             self.assertNotIn('ADD_NETWORK', control.commands)
 
+    def test_connected_row_does_not_confuse_open_and_secured_names(self):
+        class SnapshotControl(Control):
+            def status(self):
+                return {'ssid': 'Coffee & Code', 'key_mgmt': 'WPA2-PSK', 'wpa_state': 'COMPLETED'}
+            def profiles(self):
+                return []
+            def request(self, command):
+                return SCAN + '02:00:00:00:00:02\t2412\t-60\t[ESS]\tCoffee & Code\n'
+        networks = SnapshotControl('wlan0').snapshot()['networks']
+        self.assertEqual([n['security'] for n in networks if n['connected']], ['wpa2'])
+
     def test_interface_and_command_injection(self):
         for interface in ['../wlan0', 'wlan0;id', '', 'x'*16]:
             with self.assertRaises(WifiError):

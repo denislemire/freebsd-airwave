@@ -35,7 +35,7 @@ export default class AirwaveExtension extends Extension {
         this._indicator = new Indicator();
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
         this._indicator.toggle.menu.connect('open-state-changed', (_, open) => {
-            if (open) this._refresh(false);
+            if (open) this._refresh(true);
         });
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 15, () => {
             this._refresh(false);
@@ -65,6 +65,10 @@ export default class AirwaveExtension extends Extension {
                     const data = JSON.parse(connection.call_finish(result).deep_unpack()[0]);
                     this._render(data);
                 } catch (error) {
+                    if (Gio.DBusError.get_remote_error(error) === `${BUS}.Busy`) {
+                        this._indicator.toggle.subtitle = 'Updating Wi-Fi…';
+                        return;
+                    }
                     this._indicator.toggle.subtitle = 'Service unavailable';
                     this._indicator.toggle.menu.removeAll();
                     this._indicator.toggle.menu.addAction('Open Airwave…', () => this._launch());
