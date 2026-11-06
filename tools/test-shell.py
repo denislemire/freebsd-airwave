@@ -62,6 +62,7 @@ try:
          'security': 'wpa2', 'signal': 65}]}
     # Exercise real Shell widgets with reviewed synthetic SSIDs; no real wireless data.
     code = "(() => {const e=Main.extensionManager.lookup('"+uuid+"').stateObj;"
+    code += 'e._cancel.cancel(); e._cancel=null; e._realRefresh=e._refresh; e._refresh=()=>{};'
     code += 'e._render('+json.dumps(snapshot)+');'
     code += "Main.panel.statusArea.quickSettings.menu.open(); e._indicator.toggle.menu.open(); return {title:e._indicator.toggle.title,subtitle:e._indicator.toggle.subtitle,checked:e._indicator.toggle.checked};})()"
     result = evaluate(code)
@@ -72,7 +73,7 @@ try:
         'org.gnome.Shell.Screenshot', 'Screenshot', GLib.Variant('(bbs)', (False, False, image_path)),
         GLib.VariantType.new('(bs)'), Gio.DBusCallFlags.NONE, 5000, None).unpack()
     assert image_reply[0], image_reply
-    evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj.disable(); true")
+    evaluate("(() => {const e=Main.extensionManager.lookup('"+uuid+"').stateObj; e._refresh=e._realRefresh; e.disable(); return true;})()")
     assert evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj._indicator === null") is True
     evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj.enable(); true")
     assert evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj._indicator !== null") is True
