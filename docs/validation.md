@@ -38,3 +38,28 @@ A further regression covers restoring a remembered password alongside an older
 administrator-owned profile for the same SSID. Airwave marks its own profiles
 with random id_str values, so service restarts reuse the correct managed profile;
 matching a name alone must not discard an updated password. Local core total:14.
+
+Final product snapshot `4da7a70` passed 15 core tests, all five private-D-Bus
+checks, real GTK rendering and the real GNOME47 extension lifecycle in the same
+ordinary-user native VM. A private system-bus address makes the nested test
+independent of host desktop services; it was explicitly tested. The extra core
+regression keeps same-name open/secured entries distinct for both current and
+saved state, so a secured profile cannot bypass an open-network confirmation.
+Menu opening now requests a fresh scan; a busy backend displays updating state.
+Native rootless packaging succeeded again from this clean immutable snapshot.
+The installer also passed nondefault PREFIX and absolute-interpreter checks.
+
+CI7 passed core/D-Bus/GTK checks but its preserved compositor log showed that the
+fresh CI image had no system bus. The corrected private-bus harness resolves
+this environment dependency; this is distinct from an Airwave extension defect.
+The rc lifecycle test uses service's transient `-E airwaved_enable=YES` for
+quietstart, which honors enable policy, without editing rc.conf. Cancellation
+acknowledgements were not assumed to stop already-dispatched jobs; actual build
+states were rechecked and superseded running jobs canceled again as needed.
+
+CI9 built and installed its package after passing the actual GTK and GNOME tests.
+The next step exposed an incorrect assumption: FreeBSD's dbus rc script has no
+reload directive. Installed-policy refresh and the README now use the standard
+org.freedesktop.DBus.ReloadConfig operation, keeping existing bus connections.
+The unsupported rc invocation remains preserved in CI9 rather than counted as a
+service-policy pass.

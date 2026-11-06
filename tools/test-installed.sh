@@ -3,7 +3,7 @@
 # Disposable root CI VM only. Never enable services persistently.
 set -eu
 service dbus onestatus >/dev/null 2>&1 || service dbus onestart
-service dbus reload
+gdbus call --system --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ReloadConfig
 cleanup() { service airwaved onestop || true; }
 trap cleanup EXIT HUP INT TERM
 service airwaved onestart

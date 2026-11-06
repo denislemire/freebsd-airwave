@@ -3,8 +3,11 @@
 **Wi-Fi, at home on FreeBSD.** A small network menu in GNOME's top-right Quick
 Settings, with a native GTK4/libadwaita companion for joining networks.
 
-Original BSD-2-Clause code. Alpha, GNOME 47 only. No Linux NetworkManager,
-Linux VM, root desktop process, config-file editor or tray compatibility layer.
+Original BSD-2-Clause code. Alpha, GNOME 47 only.
+
+![Airwave in GNOME Quick Settings](docs/images/quick-settings.png)
+
+Real GNOME 47 rendering with synthetic network names in a FreeBSD test VM.
 
 - Nearby networks, current connection, signal strength and saved networks.
 - Select a network from Quick Settings; enter a password only when needed.
@@ -27,7 +30,7 @@ pkg add ./freebsd-airwave-0.1.0.a1.pkg
 sysrc airwaved_enable=YES
 # Optional if the interface is not wlan0:
 sysrc airwaved_interface=wlan0
-service dbus reload
+gdbus call --system --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ReloadConfig
 service airwaved start
 ```
 
