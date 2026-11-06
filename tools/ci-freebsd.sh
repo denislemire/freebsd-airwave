@@ -13,6 +13,7 @@ mkdir -p dist
     pkg query '%n %v' python311 py311-gobject3 gtk4 libadwaita gjs polkit
 } > dist/provenance.txt
 make PYTHON=/usr/local/bin/python3.11 all test
+dbus-run-session -- env PYTHONPATH=. python3.11 tools/test-service.py -v
 python3.11 - <<'PY'
 import json
 import xml.etree.ElementTree as ET
