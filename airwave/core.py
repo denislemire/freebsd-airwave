@@ -43,7 +43,9 @@ def security(flags):
         return 'wpa2'
     if 'WPA' in flags or 'RSN' in flags or 'SAE' in flags:
         return 'unsupported'
-    return 'open' if re.fullmatch(r'(\[ESS\])?(\[WPS\])?', flags) else 'unsupported'
+    tokens = re.findall(r'\[([^]]+)\]', flags)
+    return 'open' if ('ESS' in tokens and set(tokens) <= {'ESS', 'WPS'} and
+                      ''.join('[' + t + ']' for t in tokens) == flags) else 'unsupported'
 
 
 def parse_scan(text):
@@ -245,6 +247,9 @@ class Manager:
                 self.control.ok(f'SELECT_NETWORK {previous}')
             for old in enabled:
                 self.control.ok(f'ENABLE_NETWORK {old}')
+            for old, _, flags in before:
+                if '[DISABLED]' in flags:
+                    self.control.ok(f'DISABLE_NETWORK {old}')
             if self.renew and previous is not None:
                 # Request DHCP again on the restored link; association may still be pending.
                 try:

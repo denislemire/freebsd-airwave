@@ -60,6 +60,8 @@ class CoreTests(unittest.TestCase):
                       '[RSN-SAE-CCMP][ESS]', '[OWE][ESS]', '[UNKNOWN][ESS]']:
             self.assertEqual(security(flags), 'unsupported')
         self.assertEqual(security('[ESS]'), 'open')
+        self.assertEqual(security('[WPS][ESS]'), 'open')
+        self.assertEqual(security('[IBSS]'), 'unsupported')
         self.assertEqual(security('[WPA2-PSK+SAE-CCMP][ESS]'), 'wpa2')
 
     def test_deduplicate_only_same_security_choose_strongest(self):
@@ -96,6 +98,7 @@ class CoreTests(unittest.TestCase):
                 manager.connect(HEX, 'wpa2', 'correct horse', True)
             self.assertIn('REMOVE_NETWORK 7', control.commands)
             self.assertIn('SELECT_NETWORK 1', control.commands)
+            self.assertIn('DISABLE_NETWORK 2', control.commands)
             self.assertNotIn('ENABLE_NETWORK 2', control.commands)
             self.assertFalse(store.exists())
 
