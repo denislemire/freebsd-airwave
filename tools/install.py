@@ -8,7 +8,9 @@ import sys
 root = Path(__file__).resolve().parent.parent
 stage = Path(os.environ.get('DESTDIR', '/'))
 prefix = os.environ.get('PREFIX', '/usr/local')
-python = os.environ.get('PYTHON', '/usr/local/bin/python3.12')
+python = shutil.which(os.environ.get('PYTHON', '/usr/local/bin/python3.12'))
+if not python:
+    raise SystemExit('Python interpreter was not found')
 base = stage / prefix.lstrip('/')
 files = []
 
@@ -18,7 +20,7 @@ def put(source, target, mode=0o644, replace=False):
     dest.parent.mkdir(parents=True, exist_ok=True)
     content = (root / source).read_text()
     if replace:
-        content = content.replace('%%PREFIX%%', prefix)
+        content = content.replace('%%PREFIX%%', prefix).replace('%%PYTHON%%', python)
     dest.write_text(content)
     dest.chmod(mode)
     files.append(str(dest.relative_to(base)))
@@ -37,7 +39,7 @@ put('share/org.freebsd.Airwave1.conf', 'etc/dbus-1/system.d/org.freebsd.Airwave1
 put('share/org.freebsd.airwave.policy', 'share/polkit-1/actions/org.freebsd.airwave.policy')
 put('share/org.freebsd.Airwave.desktop', 'share/applications/org.freebsd.Airwave.desktop')
 for name in ['extension.js', 'metadata.json']:
-    put('extension/' + name, 'share/gnome-shell/extensions/airwave@denislemire.github.io/' + name)
+    put('extension/' + name, 'share/gnome-shell/extensions/airwave@denislemire.github.io/' + name, replace=True)
 put('LICENSE', 'share/licenses/freebsd-airwave/LICENSE')
 if '--plist' in sys.argv:
     print('\n'.join(sorted(files)))

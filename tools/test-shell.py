@@ -15,16 +15,14 @@ root = Path.cwd()
 private = Path(tempfile.mkdtemp(prefix='airwave-shell-'))
 env = dict(os.environ, XDG_DATA_HOME=str(private/'data'), XDG_CONFIG_HOME=str(private/'config'),
            XDG_CACHE_HOME=str(private/'cache'), XDG_RUNTIME_DIR=str(private/'runtime'),
-           DBUS_SYSTEM_BUS_ADDRESS=os.environ['DBUS_SESSION_BUS_ADDRESS'],
-           LIBGL_ALWAYS_SOFTWARE='1', GSK_RENDERER='cairo')
+           LIBGL_ALWAYS_SOFTWARE='1', GSK_RENDERER='cairo',
+           PULSE_SERVER='unix:/tmp/airwave-ci-no-pulse', GSETTINGS_BACKEND='memory')
 Path(env['XDG_RUNTIME_DIR']).mkdir(mode=0o700)
 extdir = Path(env['XDG_DATA_HOME'])/'gnome-shell/extensions'/uuid
 shutil.copytree(root/'extension', extdir)
 # Only this private dbus-run-session and temporary settings database use unsafe mode.
-subprocess.run(['gsettings', 'set', 'org.gnome.shell', 'enabled-extensions', "['"+uuid+"']"],
-               env=env, check=True)
 log = open(root/'dist/gnome-shell-test.log', 'w')
-shell = subprocess.Popen(['gnome-shell', '--nested', '--wayland', '--unsafe-mode',
+shell = subprocess.Popen(['gnome-shell', '--nested', '--wayland', '--no-x11', '--unsafe-mode',
                           '--wayland-display=airwave-ci'], env=env, stdout=log, stderr=log)
 conn = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 
@@ -32,7 +30,7 @@ conn = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 def evaluate(code):
     reply = conn.call_sync('org.gnome.Shell', '/org/gnome/Shell', 'org.gnome.Shell',
         'Eval', GLib.Variant('(s)', (code,)), GLib.VariantType.new('(bs)'),
-        Gio.DBusCallFlags.NONE, 5000, None).unpack()
+        Gio.DBusCallFlags.NONE, 2000, None).unpack()
     if not reply[0]:
         raise RuntimeError(reply[1])
     return json.loads(reply[1]) if reply[1] else None
@@ -45,12 +43,15 @@ try:
             raise RuntimeError('Nested GNOME exited; see gnome-shell-test.log')
         try:
             state = evaluate("Main.extensionManager.lookup('"+uuid+"')?.state")
+            if state == 6:
+                evaluate("Main.extensionManager.enableExtension('"+uuid+"')")
+            print('Extension state:', state, flush=True)
             if state == 1:
                 break
             if state == 3:
                 raise RuntimeError('Extension failed to enable')
-        except GLib.Error:
-            pass
+        except GLib.Error as error:
+            print('Shell probe:', error.message, flush=True)
         time.sleep(1)
     else:
         raise RuntimeError('Extension did not enable within 60 seconds')
@@ -62,9 +63,15 @@ try:
     # Exercise real Shell widgets with reviewed synthetic SSIDs; no real wireless data.
     code = "(() => {const e=Main.extensionManager.lookup('"+uuid+"').stateObj;"
     code += 'e._render('+json.dumps(snapshot)+');'
-    code += "e._indicator.toggle.menu.open(); return {title:e._indicator.toggle.title,subtitle:e._indicator.toggle.subtitle,checked:e._indicator.toggle.checked};})()"
+    code += "Main.panel.statusArea.quickSettings.menu.open(); e._indicator.toggle.menu.open(); return {title:e._indicator.toggle.title,subtitle:e._indicator.toggle.subtitle,checked:e._indicator.toggle.checked};})()"
     result = evaluate(code)
     assert result == {'title': 'Wi-Fi', 'subtitle': 'Workshop', 'checked': True}, result
+    time.sleep(1)
+    image_path = str(root/'dist/airwave-quick-settings.png')
+    image_reply = conn.call_sync('org.gnome.Shell.Screenshot', '/org/gnome/Shell/Screenshot',
+        'org.gnome.Shell.Screenshot', 'Screenshot', GLib.Variant('(bbs)', (False, False, image_path)),
+        GLib.VariantType.new('(bs)'), Gio.DBusCallFlags.NONE, 5000, None).unpack()
+    assert image_reply[0], image_reply
     evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj.disable(); true")
     assert evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj._indicator === null") is True
     evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj.enable(); true")

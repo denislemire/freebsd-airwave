@@ -20,3 +20,21 @@ uses `py312-pygobject` (not `py311-gobject3`) and `xorg-vfbserver` (no `xvfb-run
 package). Corrected the dependency/interpreter pin against live FreeBSD package
 metadata and added a bounded, authenticated private Xvfb runner. The first native
 failure is retained as CI1; it does not represent a passed build.
+
+Unprivileged native VM validation passed 13 core tests, all five private-D-Bus
+checks and GTK4/libadwaita widget/rendering checks. A baseline nested GNOME run
+also failed before enabling Airwave. LLDB located the wait in PulseAudio's
+synchronous X11 property lookup while Shell's own Xwayland server needed its
+blocked main loop. The test now uses `--no-x11` and an explicit absent test pulse
+socket; this changes no host audio configuration. It also uses in-memory
+GSettings plus Shell's enableExtension API. Changing XDG_CONFIG_HOME in only a
+client subprocess did not isolate dbus-activated dconf; the temporary Airwave
+entry was removed from the dedicated test account. The final harness persists
+no preferences. GNOME47.10 then passed real extension enable/render/menu/disable/
+re-enable. Missing screencast/IBus/calendar services produce separate test-session
+warnings, not a warning-free general desktop certification.
+
+A further regression covers restoring a remembered password alongside an older
+administrator-owned profile for the same SSID. Airwave marks its own profiles
+with random id_str values, so service restarts reuse the correct managed profile;
+matching a name alone must not discard an updated password. Local core total:14.

@@ -1,0 +1,31 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+# Disposable root CI VM only. Never enable services persistently.
+set -eu
+service dbus onestatus >/dev/null 2>&1 || service dbus onestart
+service dbus reload
+cleanup() { service airwaved onestop || true; }
+trap cleanup EXIT HUP INT TERM
+service airwaved onestart
+sleep 1
+service airwaved onestatus
+# Polkit must reject a real unprivileged caller with no active desktop session.
+set +e
+timeout 20 sudo -u nobody gdbus call --system --dest org.freebsd.Airwave1 \
+    --object-path /org/freebsd/Airwave1 --method org.freebsd.Airwave1.Snapshot false \
+    >dist/installed-policy-test.txt 2>&1
+result=$?
+set -e
+[ "$result" -ne 0 ]
+grep -q 'NotAuthorized' dist/installed-policy-test.txt
+service airwaved onestop
+# Exercise the actual rc.subr invocation variants used by recovery/startup.
+service airwaved faststart
+sleep 1
+service airwaved onestatus
+service airwaved onestop
+service airwaved quietstart
+sleep 1
+service airwaved onestatus
+service airwaved onestop
+trap - EXIT HUP INT TERM

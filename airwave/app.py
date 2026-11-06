@@ -32,16 +32,16 @@ class Airwave(Adw.Application):
                       margin_start=24, margin_end=24, margin_top=18, margin_bottom=24)
         hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         hero.append(Gtk.Image(icon_name='network-wireless-symbolic', pixel_size=48))
-        title = Gtk.Label(label='A little closer.\nA lot more connected.')
+        title = Gtk.Label(label='Wi-Fi')
         title.add_css_class('title-1')
         hero.append(title)
-        subtitle = Gtk.Label(label='Wi-Fi, at home on FreeBSD')
+        subtitle = Gtk.Label(label='Find your next connection')
         subtitle.add_css_class('dim-label')
         hero.append(subtitle)
         box.append(hero)
         self.message = Gtk.Label(label='Finding nearby networks…', wrap=True, xalign=0)
         box.append(self.message)
-        self.spinner = Gtk.Spinner()
+        self.spinner = Gtk.Spinner(visible=False)
         box.append(self.spinner)
         self.group = Adw.PreferencesGroup(title='Nearby networks',
                                          description='Your current connection appears first')
@@ -60,6 +60,7 @@ class Airwave(Adw.Application):
         self.pending = True
         self.refresh.set_sensitive(False)
         self.group.set_sensitive(False)
+        self.spinner.set_visible(True)
         self.spinner.start()
         # Connection and method calls are asynchronous: never freeze the desktop.
         def connected(source, result):
@@ -91,6 +92,7 @@ class Airwave(Adw.Application):
         self.refresh.set_sensitive(True)
         self.group.set_sensitive(True)
         self.spinner.stop()
+        self.spinner.set_visible(False)
 
     def load(self, scan):
         self.request('Snapshot', GLib.Variant('(b)', (scan,)), self.render)

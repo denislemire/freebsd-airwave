@@ -10,6 +10,7 @@ import {QuickMenuToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/q
 
 const BUS = 'org.freebsd.Airwave1';
 const PATH = '/org/freebsd/Airwave1';
+const PROGRAM = '%%PREFIX%%/bin/airwave';
 const Toggle = GObject.registerClass(class AirwaveToggle extends QuickMenuToggle {
     _init() {
         super._init({title: 'Wi-Fi', subtitle: 'FreeBSD',
@@ -44,7 +45,7 @@ export default class AirwaveExtension extends Extension {
     }
 
     _launch(ssid = null) {
-        const argv = ['/usr/local/bin/airwave'];
+        const argv = [PROGRAM];
         if (ssid) argv.push(ssid);
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
         Main.panel.closeQuickSettings();
@@ -53,9 +54,11 @@ export default class AirwaveExtension extends Extension {
     _refresh(scan) {
         if (this._pending || !this._indicator) return;
         this._pending = true;
+        const cancel = this._cancel;
         Gio.DBus.system.call(BUS, PATH, BUS, 'Snapshot',
             new GLib.Variant('(b)', [scan]), new GLib.VariantType('(s)'),
-            Gio.DBusCallFlags.NONE, 10000, this._cancel, (connection, result) => {
+            Gio.DBusCallFlags.NONE, 10000, cancel, (connection, result) => {
+                if (this._cancel !== cancel) return;
                 this._pending = false;
                 if (!this._indicator) return;
                 try {

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import secrets
 import tempfile
 import time
 
@@ -157,12 +158,16 @@ class Manager:
             if os.path.exists(tmp):
                 os.unlink(tmp)
 
-    def add(self, ssid_hex, kind, psk):
+    def add(self, ssid_hex, kind, psk, marker):
+        if not re.fullmatch(r'airwave_[a-f0-9]{32}', marker):
+            raise WifiError('Invalid saved profile marker')
         number = self.control.request('ADD_NETWORK')
         if not number.isdigit():
             raise WifiError('Invalid network identifier')
         try:
             self.control.ok(f'SET_NETWORK {number} ssid {ssid_hex}')
+            self.control.ok(f'SET_NETWORK {number} id_str \"{marker}\"')
+            self.control.ok(f'SET_NETWORK {number} priority 10')
             if kind == 'wpa2':
                 self.control.ok(f'SET_NETWORK {number} key_mgmt WPA-PSK')
                 self.control.ok(f'SET_NETWORK {number} proto RSN')
@@ -177,14 +182,20 @@ class Manager:
         return number
 
     def restore_profiles(self):
-        existing = {ssid.hex() for _, ssid, _ in self.control.profiles()}
+        existing = set()
+        for number, _, _ in self.control.profiles():
+            try:
+                existing.add(self.control.request(f'GET_NETWORK {number} id_str').strip('"'))
+            except WifiError:
+                pass  # Administrator profiles need not have id_str.
         for ssid_hex, item in self.load().items():
             validate_ssid(ssid_hex)
-            if ssid_hex not in existing:
+            marker = item['marker']
+            if marker not in existing:
                 kind, psk = item['security'], item['psk']
                 if kind == 'wpa2' and not re.fullmatch('[a-f0-9]{64}', psk):
                     raise WifiError('Invalid saved profile')
-                number = self.add(ssid_hex, kind, psk)
+                number = self.add(ssid_hex, kind, psk, marker)
                 self.control.ok(f'ENABLE_NETWORK {number}')
 
     def connect(self, ssid_hex, kind, password, remember):
@@ -209,6 +220,7 @@ class Manager:
                 break
         created = None
         psk = ''
+        marker = 'airwave_' + secrets.token_hex(16)
         if password:
             if kind != 'wpa2' or not 8 <= len(password) <= 63 or not password.isascii():
                 raise WifiError('WPA2 passwords must contain 8–63 ASCII characters')
@@ -219,7 +231,7 @@ class Manager:
             if existing is not None and not password:
                 number = existing
             else:
-                number = created = self.add(ssid_hex, kind, psk)
+                number = created = self.add(ssid_hex, kind, psk, marker)
             self.control.ok(f'SELECT_NETWORK {number}')
             deadline = self.clock() + self.wait
             while self.clock() < deadline:
@@ -233,7 +245,7 @@ class Manager:
                             self.control.ok(f'ENABLE_NETWORK {old}')
                     if created and remember:
                         saved = self.load()
-                        saved[ssid_hex] = {'security': kind, 'psk': psk}
+                        saved[ssid_hex] = {'security': kind, 'psk': psk, 'marker': marker}
                         self.save(saved)
                     return {'connected': True, 'remembered': bool(created and remember),
                             'message': 'Connected. IP connectivity is not independently tested.'}

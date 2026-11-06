@@ -161,6 +161,24 @@ class CoreTests(unittest.TestCase):
             sock.close()
             self.assertFalse(errors)
 
+    def test_remembered_password_survives_legacy_profile_with_same_ssid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / 'profiles.json'
+            control = FakeControl(existing=True)
+            manager = Manager(control, store=store)
+            marker = 'airwave_' + 'a' * 32
+            manager.save({HEX: {'security': 'wpa2', 'psk': 'b' * 64, 'marker': marker}})
+            manager.restore_profiles()
+            self.assertIn('ADD_NETWORK', control.commands)
+            self.assertIn('SET_NETWORK 7 id_str "' + marker + '"', control.commands)
+            self.assertIn('ENABLE_NETWORK 7', control.commands)
+            # A later service restart reuses its exact owned marker, not legacy SSID identity.
+            control.commands.clear()
+            original = control.request
+            control.request = lambda c: '"' + marker + '"' if c.endswith('id_str') else original(c)
+            manager.restore_profiles()
+            self.assertNotIn('ADD_NETWORK', control.commands)
+
     def test_interface_and_command_injection(self):
         for interface in ['../wlan0', 'wlan0;id', '', 'x'*16]:
             with self.assertRaises(WifiError):
