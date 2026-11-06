@@ -26,7 +26,7 @@ service airwaved faststart
 sleep 1
 service airwaved onestatus
 service airwaved onestop
-service airwaved quietstart
+service -E airwaved_enable=YES airwaved quietstart
 sleep 1
 service airwaved onestatus
 service airwaved onestop
