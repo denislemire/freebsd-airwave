@@ -42,4 +42,4 @@ for name in ['extension.js', 'metadata.json']:
     put('extension/' + name, 'share/gnome-shell/extensions/airwave@denislemire.github.io/' + name, replace=True)
 put('LICENSE', 'share/licenses/freebsd-airwave/LICENSE')
 if '--plist' in sys.argv:
-    print('\n'.join(sorted(files)))
+    print('@owner root\n@group wheel\n' + '\n'.join(sorted(files)))
