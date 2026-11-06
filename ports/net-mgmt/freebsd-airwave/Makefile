@@ -8,11 +8,11 @@ COMMENT= Native FreeBSD Wi-Fi in GNOME Quick Settings
 WWW= https://github.com/denislemire/freebsd-airwave
 LICENSE= BSD2CLAUSE
 LICENSE_FILE= ${WRKSRC}/LICENSE
-RUN_DEPENDS= ${PYTHON_PKGNAMEPREFIX}gobject3>0:devel/py-gobject3 \
+RUN_DEPENDS= ${PYTHON_PKGNAMEPREFIX}pygobject>0:devel/py-pygobject \
 	gnome-shell>0:x11/gnome-shell \
 	libadwaita>0:x11-toolkits/libadwaita \
 	polkit>0:sysutils/polkit
-USES= python:3.11
+USES= python:3.12
 NO_BUILD= yes
 NO_ARCH= yes
 NO_WRKSUBDIR= yes

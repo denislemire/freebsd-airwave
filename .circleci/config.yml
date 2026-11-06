@@ -10,7 +10,7 @@ jobs:
           name: Install native FreeBSD dependencies
           command: |
             export PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-            sudo pkg install -y python311 py311-gobject3 gtk4 libadwaita polkit gjs gnome-shell xvfb-run xauth
+            sudo pkg install -y python312 py312-pygobject gtk4 libadwaita polkit gjs gnome-shell xorg-vfbserver xauth
       - run:
           name: Protocol, transaction, native GTK and package validation
           command: sh tools/ci-freebsd.sh

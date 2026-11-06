@@ -14,3 +14,9 @@ versions from the builder, installs/imports/uninstalls it and records provenance
 The rendering does not establish real wireless connectivity or GNOME extension
 compatibility. Real Shell lifecycle/Polkit and physical radio tests remain open
 until separately recorded. No laptop configuration is changed by these tests.
+
+The first native build exposed stale dependency names: the live package catalogue
+uses `py312-pygobject` (not `py311-gobject3`) and `xorg-vfbserver` (no `xvfb-run`
+package). Corrected the dependency/interpreter pin against live FreeBSD package
+metadata and added a bounded, authenticated private Xvfb runner. The first native
+failure is retained as CI1; it does not represent a passed build.

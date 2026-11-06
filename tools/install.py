@@ -8,7 +8,7 @@ import sys
 root = Path(__file__).resolve().parent.parent
 stage = Path(os.environ.get('DESTDIR', '/'))
 prefix = os.environ.get('PREFIX', '/usr/local')
-python = os.environ.get('PYTHON', '/usr/local/bin/python3.11')
+python = os.environ.get('PYTHON', '/usr/local/bin/python3.12')
 base = stage / prefix.lstrip('/')
 files = []
 

@@ -52,7 +52,7 @@ the applications grid as **Airwave**, or with `airwave`.
 ## Build and validate
 
 ```sh
-make PYTHON=python3.11 all test
+make PYTHON=python3.12 all test
 # Disposable FreeBSD CI VM only: builds and installs/uninstalls a test package.
 sh tools/ci-freebsd.sh
 ```
