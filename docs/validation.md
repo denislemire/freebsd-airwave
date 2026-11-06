@@ -73,3 +73,11 @@ installation remains opt-in. This is a test invocation correction, not permissio
 to call the failed full workflow green. The downloaded CI12 source archive was
 independently matched to the complete Git tree, and every package payload byte,
 launcher/template, mode and ownership name was checked against its pinned source.
+
+The independent archive audit initially assumed numeric uid/gid0 in the tar
+headers. Current pkg normalizes those fields to65534 while storing the explicit
+root/wheel ownership names; both ordinary-user and root CI archives showed that
+same representation. The archive verifier now checks the ownership names, payload
+and modes, while the installed lifecycle check additionally asserts actual
+uid/gid0 for every file reported by pkg. Archive metadata and installed ownership
+are distinct evidence; the numeric-header assumption was not a package failure.
