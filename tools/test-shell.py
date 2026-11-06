@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-2-Clause
-"""Run the real extension in a private nested GNOME 47 session under Xvfb."""
+"""Run the real extension in a private GNOME session with synthetic networks."""
 import json
 import os
 from pathlib import Path
@@ -23,7 +23,11 @@ extdir = Path(env['XDG_DATA_HOME'])/'gnome-shell/extensions'/uuid
 shutil.copytree(root/'extension', extdir)
 # Only this private dbus-run-session and temporary settings database use unsafe mode.
 log = open(root/'dist/gnome-shell-test.log', 'w')
-shell = subprocess.Popen(['gnome-shell', '--nested', '--wayland', '--no-x11', '--unsafe-mode',
+mode = os.environ.get('AIRWAVE_TEST_SHELL_MODE', 'nested')
+if mode not in ('nested', 'headless'):
+    raise RuntimeError('Unsupported test compositor mode')
+shell_args = ['--nested'] if mode == 'nested' else ['--headless', '--virtual-monitor=1280x720']
+shell = subprocess.Popen(['gnome-shell', *shell_args, '--wayland', '--no-x11', '--unsafe-mode',
                           '--wayland-display=airwave-ci'], env=env, stdout=log, stderr=log)
 conn = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 
@@ -78,7 +82,14 @@ try:
     assert evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj._indicator === null") is True
     evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj.enable(); true")
     assert evaluate("Main.extensionManager.lookup('"+uuid+"').stateObj._indicator !== null") is True
-    print('Real GNOME 47 extension enable/render/menu/disable/re-enable passed')
+    version = conn.call_sync('org.gnome.Shell', '/org/gnome/Shell',
+        'org.freedesktop.DBus.Properties', 'Get',
+        GLib.Variant('(ss)', ('org.gnome.Shell', 'ShellVersion')), None,
+        Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+    if isinstance(version, GLib.Variant):
+        version = version.unpack()
+    assert version.split('.')[0] in json.load(open('extension/metadata.json'))['shell-version'], version
+    print(f'Real GNOME {version} extension enable/render/menu/disable/re-enable passed')
 finally:
     shell.terminate()
     try:

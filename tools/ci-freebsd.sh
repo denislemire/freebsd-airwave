@@ -28,7 +28,16 @@ sh tools/with-xvfb.sh dbus-run-session -- env GSK_RENDERER=cairo PYTHONPATH=. py
 sh tools/with-xvfb.sh dbus-run-session -- env PYTHONPATH=. python3.12 tools/test-shell.py
 sh tools/package-freebsd.sh
 # Install/uninstall in the disposable machine, without enabling service or desktop.
-sudo pkg add -f dist/freebsd-airwave-0.1.0.a1.pkg
-/usr/local/bin/python3.12 -c 'import sys; sys.path.insert(0,"/usr/local/lib/airwave"); from airwave import core, app, service'
+sudo pkg add -f dist/freebsd-airwave-0.1.0.a2.pkg
+PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3.12 -c 'import sys; sys.path.insert(0,"/usr/local/lib/airwave"); from airwave import core, app, service'
 sudo sh tools/test-installed.sh
+pkg query '%Fp' freebsd-airwave >dist/installed-files.txt
 sudo pkg delete -y freebsd-airwave
+python3.12 - <<'PYCODE'
+from pathlib import Path
+for name in Path('dist/installed-files.txt').read_text().splitlines():
+    assert not Path(name).exists(), name
+remaining = [p for p in Path('/usr/local/lib/airwave').rglob('*') if p.is_file()]
+assert not remaining, remaining
+print('Verified package removal leaves no application files or bytecode caches')
+PYCODE

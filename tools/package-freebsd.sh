@@ -11,7 +11,7 @@ python3.12 -m compileall -q "$stage/usr/local/lib/airwave"
 find "$stage" -name __pycache__ -type d -exec rm -rf {} +
 cat >dist/+MANIFEST <<'EOF'
 name: freebsd-airwave
-version: 0.1.0.a1
+version: 0.1.0.a2
 origin: net-mgmt/freebsd-airwave
 comment: Native FreeBSD Wi-Fi in GNOME Quick Settings
 maintainer: denis@lemire.name
@@ -19,7 +19,7 @@ www: https://github.com/denislemire/freebsd-airwave
 prefix: /usr/local
 licenselogic: single
 licenses: [BSD2CLAUSE]
-desc: "Airwave integrates FreeBSD wpa_supplicant with GNOME 47 Quick Settings and GTK4."
+desc: "Airwave integrates FreeBSD wpa_supplicant with GNOME 47/49 Quick Settings and GTK4."
 EOF
 # Pin exact dependency versions from this native builder, not guessed ABI strings.
 python3.12 - <<'PY'
@@ -33,6 +33,6 @@ with open('dist/+MANIFEST', 'a') as out:
     out.write('\ndeps: ' + json.dumps(deps) + '\n')
 PY
 pkg create -r "$stage" -m dist -p dist/pkg-plist -o dist
-pkg info -F dist/freebsd-airwave-0.1.0.a1.pkg >dist/package-info.txt
-git archive --format=tar.gz --prefix=freebsd-airwave-0.1.0.a1/ HEAD >dist/freebsd-airwave-0.1.0.a1.tar.gz
-(cd dist && sha256 freebsd-airwave-0.1.0.a1.pkg freebsd-airwave-0.1.0.a1.tar.gz >SHA256SUMS)
+pkg info -F dist/freebsd-airwave-0.1.0.a2.pkg >dist/package-info.txt
+git archive --format=tar.gz --prefix=freebsd-airwave-0.1.0.a2/ HEAD >dist/freebsd-airwave-0.1.0.a2.tar.gz
+(cd dist && sha256 freebsd-airwave-0.1.0.a2.pkg freebsd-airwave-0.1.0.a2.tar.gz >SHA256SUMS)

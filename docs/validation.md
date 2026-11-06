@@ -81,3 +81,30 @@ same representation. The archive verifier now checks the ownership names, payloa
 and modes, while the installed lifecycle check additionally asserts actual
 uid/gid0 for every file reported by pkg. Archive metadata and installed ownership
 are distinct evidence; the numeric-header assumption was not a package failure.
+
+## GNOME49 compatibility candidate — November6,2026
+
+State: native VM extension verified; alpha2 CI/release and laptop installation
+remain open. The isolated candidate keeps GNOME47 compatibility and additionally
+accepts49 in extension metadata. It does not introduce a radio/backend change.
+
+On FreeBSD15.2-PRERELEASE stable/15-n286624-646a485c3b2f, actual Shell49.10,
+Mutter49.8, GJS1.86.0 and GLib2.88.3, the real extension enabled, rendered
+reviewed synthetic network rows, opened Quick Settings and its menu, captured
+a screenshot, then disabled and re-enabled successfully. The final test queried
+Shell's real D-Bus ShellVersion49.10 and checked it against supported metadata.
+The headless renderer uses a private bus/profile and memory settings; unsafe
+Eval mode is confined to that disposable test. No laptop, supplicant, network
+profile, real SSID or radio operation was used as test input.
+
+The default CI harness retains nested rendering for its existing47 executor;
+AIRWAVE_TEST_SHELL_MODE=headless selects the same extension assertions in a VM
+without Xvfb. Unsupported test modes are rejected. Fifteen core unit tests passed
+locally. This does not establish hardware reconnects, throughput, IPv6 reliability
+or supported security modes beyond the existing backend's explicit contract.
+
+This worktree also carries forward the other chat's reviewed pending bytecode
+cleanup: installed launchers suppress unregistered application cache files,
+and native CI checks complete registered-file and bytecode removal after uninstall.
+The original main checkout's staged work is preserved. Alpha2 changes the package
+version so its bytes cannot be confused with the earlier alpha1 CI artifacts.
