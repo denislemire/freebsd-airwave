@@ -9,6 +9,8 @@ trap cleanup EXIT HUP INT TERM
 service airwaved onestart
 sleep 1
 service airwaved onestatus
+timeout 15 pkaction --action-id org.freebsd.airwave.connect --verbose >dist/installed-action.txt
+grep -q 'org.freebsd.airwave.connect' dist/installed-action.txt
 # Polkit must reject a real unprivileged caller with no active desktop session.
 set +e
 timeout 20 sudo -u nobody gdbus call --system --dest org.freebsd.Airwave1 \

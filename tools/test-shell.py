@@ -15,6 +15,7 @@ root = Path.cwd()
 private = Path(tempfile.mkdtemp(prefix='airwave-shell-'))
 env = dict(os.environ, XDG_DATA_HOME=str(private/'data'), XDG_CONFIG_HOME=str(private/'config'),
            XDG_CACHE_HOME=str(private/'cache'), XDG_RUNTIME_DIR=str(private/'runtime'),
+           DBUS_SYSTEM_BUS_ADDRESS=os.environ['DBUS_SESSION_BUS_ADDRESS'],
            LIBGL_ALWAYS_SOFTWARE='1', GSK_RENDERER='cairo',
            PULSE_SERVER='unix:/tmp/airwave-ci-no-pulse', GSETTINGS_BACKEND='memory')
 Path(env['XDG_RUNTIME_DIR']).mkdir(mode=0o700)
