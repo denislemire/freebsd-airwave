@@ -63,3 +63,13 @@ reload directive. Installed-policy refresh and the README now use the standard
 org.freedesktop.DBus.ReloadConfig operation, keeping existing bus connections.
 The unsupported rc invocation remains preserved in CI9 rather than counted as a
 service-policy pass.
+
+CI12 passed all15 core/five D-Bus tests, GTK rendering, GNOME lifecycle, package
+creation/installation, daemon startup/status, installed policy enumeration and
+real nobody-user rejection. Its faststart test then correctly encountered the
+disabled-by-default service policy. Both faststart and quietstart test invocations
+now receive the same transient service `-E airwaved_enable=YES` override; normal
+installation remains opt-in. This is a test invocation correction, not permission
+to call the failed full workflow green. The downloaded CI12 source archive was
+independently matched to the complete Git tree, and every package payload byte,
+launcher/template, mode and ownership name was checked against its pinned source.

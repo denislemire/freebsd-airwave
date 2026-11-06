@@ -22,7 +22,7 @@ set -e
 grep -q 'NotAuthorized' dist/installed-policy-test.txt
 service airwaved onestop
 # Exercise the actual rc.subr invocation variants used by recovery/startup.
-service airwaved faststart
+service -E airwaved_enable=YES airwaved faststart
 sleep 1
 service airwaved onestatus
 service airwaved onestop
