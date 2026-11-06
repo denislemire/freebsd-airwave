@@ -121,6 +121,20 @@ class Control:
             time.sleep(3)  # Cached results can remain; do not claim scan completion.
         status = self.status()
         profiles = self.profiles()
+        saved = set()
+        for number, name, _ in profiles:
+            try:
+                key_mgmt = self.request(f'GET_NETWORK {number} key_mgmt')
+                if key_mgmt == 'NONE':
+                    kind = 'open'
+                elif ('WPA-PSK' in key_mgmt.split() and
+                      'RSN' in self.request(f'GET_NETWORK {number} proto').split()):
+                    kind = 'wpa2'
+                else:
+                    kind = 'unsupported'
+                saved.add((name.hex(), kind))
+            except WifiError:
+                pass  # An incomplete profile must not bypass a password/open-network dialog.
         current = decode_ssid(status.get('ssid', '')).hex()
         key = status.get('key_mgmt', '')
         current_security = 'wpa2' if 'PSK' in key else 'open' if key == 'NONE' else 'unsupported'
@@ -129,7 +143,7 @@ class Control:
             item['connected'] = (item['ssid_hex'] == current and
                                  item['security'] == current_security and
                                  status.get('wpa_state') == 'COMPLETED')
-            item['saved'] = any(ssid.hex() == item['ssid_hex'] for _, ssid, _ in profiles)
+            item['saved'] = (item['ssid_hex'], item['security']) in saved
         networks.sort(key=lambda n: (not n['connected'], not n['saved'], -n['signal'], n['name']))
         return {'interface': self.interface, 'state': status.get('wpa_state', 'UNKNOWN'),
                 'ssid': decode_ssid(status.get('ssid', '')).decode('utf-8', 'replace'),

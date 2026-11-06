@@ -184,11 +184,16 @@ class CoreTests(unittest.TestCase):
             def status(self):
                 return {'ssid': 'Coffee & Code', 'key_mgmt': 'WPA2-PSK', 'wpa_state': 'COMPLETED'}
             def profiles(self):
-                return []
+                return [('3', SSID, '[CURRENT]')]
             def request(self, command):
+                if command.endswith('key_mgmt'):
+                    return 'WPA-PSK'
+                if command.endswith('proto'):
+                    return 'RSN'
                 return SCAN + '02:00:00:00:00:02\t2412\t-60\t[ESS]\tCoffee & Code\n'
         networks = SnapshotControl('wlan0').snapshot()['networks']
         self.assertEqual([n['security'] for n in networks if n['connected']], ['wpa2'])
+        self.assertEqual([n['security'] for n in networks if n['saved']], ['wpa2'])
 
     def test_interface_and_command_injection(self):
         for interface in ['../wlan0', 'wlan0;id', '', 'x'*16]:
