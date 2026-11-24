@@ -4,8 +4,9 @@
   "description": "Nearby networks and one-click switching in GNOME Quick Settings, powered by FreeBSD wpa_supplicant.",
   "shell-version": [
     "47",
-    "49"
+    "49",
+    "51"
   ],
-  "version": 2,
+  "version": 3,
   "url": "https://github.com/denislemire/freebsd-airwave"
 }

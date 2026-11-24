@@ -3,7 +3,7 @@
 **Wi-Fi, at home on FreeBSD.** A small network menu in GNOME's top-right Quick
 Settings, with a native GTK4/libadwaita companion for joining networks.
 
-Original BSD-2-Clause code. Alpha, GNOME 47 and 49.
+Original BSD-2-Clause code. Alpha, GNOME 47, 49 and 51.
 
 ![Airwave in GNOME Quick Settings](docs/images/quick-settings.png)
 
@@ -26,7 +26,7 @@ spare machine before installing on a working Wi-Fi laptop.
 On **FreeBSD, as root**, after verifying the downloaded artifact checksum:
 
 ```sh
-pkg add ./freebsd-airwave-0.1.0.a2.pkg
+pkg add ./freebsd-airwave-0.1.0.a3.pkg
 sysrc airwaved_enable=YES
 # Optional if the interface is not wlan0:
 sysrc airwaved_interface=wlan0

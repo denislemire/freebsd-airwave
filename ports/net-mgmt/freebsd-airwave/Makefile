@@ -1,5 +1,5 @@
 PORTNAME= freebsd-airwave
-DISTVERSION= 0.1.0.a1
+DISTVERSION= 0.1.0.a3
 CATEGORIES= net-mgmt gnome
 # Development overlay: make -C ports/net-mgmt/freebsd-airwave WRKSRC=/path/to/checkout NO_CHECKSUM=yes
 DISTFILES=
