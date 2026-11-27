@@ -1,24 +1,22 @@
 PORTNAME= freebsd-airwave
-DISTVERSION= 0.1.0.a1
+DISTVERSION= 0.1.0.a4
 CATEGORIES= net-mgmt gnome
-# Development overlay: make -C ports/net-mgmt/freebsd-airwave WRKSRC=/path/to/checkout NO_CHECKSUM=yes
 DISTFILES=
 MAINTAINER= denis@lemire.name
 COMMENT= Native FreeBSD Wi-Fi in GNOME Quick Settings
 WWW= https://github.com/denislemire/freebsd-airwave
 LICENSE= BSD2CLAUSE
 LICENSE_FILE= ${WRKSRC}/LICENSE
-RUN_DEPENDS= ${PYTHON_PKGNAMEPREFIX}pygobject>0:devel/py-pygobject \
-	gnome-shell>0:x11/gnome-shell \
-	libadwaita>0:x11-toolkits/libadwaita \
-	polkit>0:sysutils/polkit
-USES= python:3.12
-NO_BUILD= yes
-NO_ARCH= yes
+LIB_DEPENDS= libadwaita-1.so:x11-toolkits/libadwaita \
+	libjson-c.so:devel/json-c
+RUN_DEPENDS= gnome-shell>0:x11/gnome-shell polkit>0:sysutils/polkit
+USES= gnome pkgconfig python:3.12,build ssl
+USE_GNOME= glib20 gtk40
 NO_WRKSUBDIR= yes
+ALL_TARGET= all
 
 do-install:
-	cd ${WRKSRC} && ${SETENV} DESTDIR=${STAGEDIR} PREFIX=${PREFIX} PYTHON=${PYTHON_CMD} \
+	cd ${WRKSRC} && ${SETENV} DESTDIR=${STAGEDIR} PREFIX=${PREFIX} \
 		${PYTHON_CMD} tools/install.py --plist > ${TMPPLIST}
 
 .include <bsd.port.mk>
