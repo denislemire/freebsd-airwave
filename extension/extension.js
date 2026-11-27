@@ -44,9 +44,9 @@ export default class AirwaveExtension extends Extension {
         this._refresh(false);
     }
 
-    _launch(ssid = null) {
+    _launch(ssid = null, security = null) {
         const argv = [PROGRAM];
-        if (ssid) argv.push(ssid);
+        if (ssid && security) argv.push(ssid, security);
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
         Main.panel.closeQuickSettings();
     }
@@ -96,7 +96,7 @@ export default class AirwaveExtension extends Extension {
             row.add_child(new St.Icon({icon_name: `network-wireless-signal-${bars}-symbolic`,
                 style_class: 'popup-menu-icon', x_expand: true, x_align: 2}));
             row.setSensitive(!network.connected && network.security !== 'unsupported');
-            row.connect('activate', () => this._launch(network.ssid_hex));
+            row.connect('activate', () => this._launch(network.ssid_hex, network.security));
             toggle.menu.addMenuItem(row);
         }
         toggle.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

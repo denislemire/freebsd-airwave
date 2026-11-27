@@ -9,7 +9,7 @@ load_rc_config "$name"
 : ${airwaved_enable:=NO}
 : ${airwaved_interface:=wlan0}
 pidfile=/var/run/airwaved.pid
-procname=%%PYTHON%%
+procname=%%PREFIX%%/sbin/airwaved
 command=/usr/sbin/daemon
-command_args="-p ${pidfile} -f /usr/bin/env AIRWAVE_INTERFACE=${airwaved_interface} %%PREFIX%%/sbin/airwaved"
+command_args="-u airwave -p ${pidfile} -f /usr/bin/env AIRWAVE_INTERFACE=${airwaved_interface} %%PREFIX%%/sbin/airwaved"
 run_rc_command "$1"

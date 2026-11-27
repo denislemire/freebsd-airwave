@@ -81,3 +81,21 @@ same representation. The archive verifier now checks the ownership names, payloa
 and modes, while the installed lifecycle check additionally asserts actual
 uid/gid0 for every file reported by pkg. Archive metadata and installed ownership
 are distinct evidence; the numeric-header assumption was not a package failure.
+
+## Native C development build, November 27, 2026 UTC
+
+On FreeBSD 15.2-STABLE (kernel and userland), Clang 21.1.8 compiled the native
+client and daemon with DWARF and frame pointers against glib 2.90.1, json-c
+0.19, GTK 4.24.1 and libadwaita 1.10.0. The Python 3.12 private-bus harness ran
+the C daemon with a synthetic datagram supplicant. It checked original-sender
+authorization, rejection before mutation, display and raw identity for binary
+names, rollback, derived-key storage permissions and restoration after restart.
+The GTK rendering test exercised plain-text network rows and generated a PNG.
+The first synthetic ordering assertion exposed an unsupported profile being
+labelled saved. The corrected build passed. These results cover synthetic
+association and local rendering. Radio and IPv4/IPv6 acceptance remain pending.
+
+The first /usr/src build exposed bmake redirecting relative paths to the kernel
+object tree. After setting .OBJDIR explicitly, the build and private-bus checks
+passed under /usr/src/airwave. LLDB resolved render in the installed unstripped
+client to /usr/src/airwave/src/app.c and displayed its local variables.
