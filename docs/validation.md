@@ -94,3 +94,8 @@ The GTK rendering test exercised plain-text network rows and generated a PNG.
 The first synthetic ordering assertion exposed an unsupported profile being
 labelled saved. The corrected build passed. These results cover synthetic
 association and local rendering. Radio and IPv4/IPv6 acceptance remain pending.
+
+The first /usr/src build exposed bmake redirecting relative paths to the kernel
+object tree. After setting .OBJDIR explicitly, the build and private-bus checks
+passed under /usr/src/airwave. LLDB resolved render in the installed unstripped
+client to /usr/src/airwave/src/app.c and displayed its local variables.

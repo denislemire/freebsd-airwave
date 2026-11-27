@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
+# Keep relative source, test and staging paths valid inside a FreeBSD src tree.
+.OBJDIR: ${.CURDIR}
 PREFIX?=/usr/local
 PYTHON?=python3.12
 BUILD?=work
