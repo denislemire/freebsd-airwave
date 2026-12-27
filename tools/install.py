@@ -23,18 +23,25 @@ def put(source, target, mode=0o644, replace=False):
     files.append(str(dest.relative_to(base)))
 
 
-build = Path(os.environ.get('BUILD', 'work'))
-for command, directory in [('airwave', 'bin'), ('airwaved', 'sbin')]:
-    dest = base / directory / command
+def copy(source, target, mode=0o644):
+    dest = base / target
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(build / command, dest)
-    dest.chmod(0o755)
+    shutil.copyfile(source, dest)
+    dest.chmod(mode)
     files.append(str(dest.relative_to(base)))
+
+
+build = Path(os.environ.get('BUILD', 'work'))
+copy(build / 'airwave', 'bin/airwave', 0o755)
+copy(build / 'airwaved', 'sbin/airwaved', 0o755)
+for language in (root / 'po/LINGUAS').read_text().split():
+    catalog = f'locale/{language}/LC_MESSAGES/freebsd-airwave.mo'
+    copy(build / catalog, 'share/' + catalog)
 put('tools/setup-account.sh', 'libexec/airwave-setup-account', 0o755)
 put('share/airwaved.in', 'etc/rc.d/airwaved', 0o755, True)
 put('share/org.freebsd.Airwave1.conf', 'etc/dbus-1/system.d/org.freebsd.Airwave1.conf')
-put('share/org.freebsd.airwave.policy', 'share/polkit-1/actions/org.freebsd.airwave.policy')
-put('share/org.freebsd.Airwave.desktop', 'share/applications/org.freebsd.Airwave.desktop')
+copy(build / 'org.freebsd.airwave.policy', 'share/polkit-1/actions/org.freebsd.airwave.policy')
+copy(build / 'org.freebsd.Airwave.desktop', 'share/applications/org.freebsd.Airwave.desktop')
 for name in ['extension.js', 'metadata.json']:
     put('extension/' + name, 'share/gnome-shell/extensions/airwave@denislemire.github.io/' + name, replace=True)
 put('LICENSE', 'share/licenses/freebsd-airwave/LICENSE')

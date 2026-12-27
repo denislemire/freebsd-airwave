@@ -73,6 +73,20 @@ The ports overlay is a source-checkout development recipe, not a submitted port
 or immutable release port. See [design and security](docs/design.md),
 [prior art](docs/prior-art.md) and [validation](docs/validation.md).
 
+### Translations
+
+Interface text uses gettext and follows the session language. English is the
+fallback for anything untranslated. To add a language, append its code to
+`po/LINGUAS`, then:
+
+```sh
+make update-po LINGUAS=
+msginit --locale=es --input=work/freebsd-airwave.pot --output-file=po/es.po
+```
+
+Edit the new catalog and run `make test`. After changing interface text, run
+`make update-po` to refresh the catalogs.
+
 The default build includes DWARF symbols and frame pointers. For source-level
 debugging, build from a checkout at `/usr/src/airwave`, keep the source at that
 path, and run `lldb /usr/local/bin/airwave` as your desktop user. At the LLDB

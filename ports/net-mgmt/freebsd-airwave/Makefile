@@ -9,8 +9,9 @@ LICENSE= BSD2CLAUSE
 LICENSE_FILE= ${WRKSRC}/LICENSE
 LIB_DEPENDS= libadwaita-1.so:x11-toolkits/libadwaita \
 	libjson-c.so:devel/json-c
+BUILD_DEPENDS= polkit>0:sysutils/polkit
 RUN_DEPENDS= gnome-shell>0:x11/gnome-shell polkit>0:sysutils/polkit
-USES= gnome pkgconfig python:3.12,build ssl
+USES= gettext gnome pkgconfig python:3.12,build ssl
 USE_GNOME= glib20 gtk40
 NO_WRKSUBDIR= yes
 ALL_TARGET= all

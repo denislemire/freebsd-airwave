@@ -8,5 +8,6 @@
     "51"
   ],
   "version": 3,
+  "gettext-domain": "freebsd-airwave",
   "url": "https://github.com/denislemire/freebsd-airwave"
 }
