@@ -25,7 +25,9 @@ PY
 # The real Shell test below imports the ES module with the correct GNOME resources.
 # Real GTK4/libadwaita layout and screenshot, on a disposable X server.
 sh tools/with-xvfb.sh dbus-run-session -- env GSK_RENDERER=cairo work/test-ui
+sh tools/with-xvfb.sh dbus-run-session -- env GSK_RENDERER=cairo work/test-ui pt_BR
 sh tools/with-xvfb.sh dbus-run-session -- env PYTHONPATH=. python3.12 tools/test-shell.py
+sh tools/with-xvfb.sh dbus-run-session -- env PYTHONPATH=. python3.12 tools/test-shell.py pt_BR
 sh tools/package-freebsd.sh
 # Install/uninstall in the disposable machine, without enabling service or desktop.
 sudo pkg add -f dist/freebsd-airwave-0.1.0.a4.pkg

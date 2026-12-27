@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import gi
@@ -12,15 +13,21 @@ from gi.repository import Gio, GLib
 
 uuid = 'airwave@denislemire.github.io'
 root = Path.cwd()
+language = sys.argv[1] if len(sys.argv) == 2 else 'C'
+actions, suffix = {'C': (['Refresh networks', 'All networks…'], ''),
+                   'pt_BR': (['Atualizar redes', 'Todas as redes…'], '-pt_BR')}[language]
 private = Path(tempfile.mkdtemp(prefix='airwave-shell-'))
 env = dict(os.environ, XDG_DATA_HOME=str(private/'data'), XDG_CONFIG_HOME=str(private/'config'),
            XDG_CACHE_HOME=str(private/'cache'), XDG_RUNTIME_DIR=str(private/'runtime'),
            DBUS_SYSTEM_BUS_ADDRESS=os.environ['DBUS_SESSION_BUS_ADDRESS'],
            LIBGL_ALWAYS_SOFTWARE='1', GSK_RENDERER='cairo',
-           PULSE_SERVER='unix:/tmp/airwave-ci-no-pulse', GSETTINGS_BACKEND='memory')
+           PULSE_SERVER='unix:/tmp/airwave-ci-no-pulse', GSETTINGS_BACKEND='memory',
+           LC_ALL=language + '.UTF-8')
+env.pop('LANGUAGE', None)
 Path(env['XDG_RUNTIME_DIR']).mkdir(mode=0o700)
 extdir = Path(env['XDG_DATA_HOME'])/'gnome-shell/extensions'/uuid
 shutil.copytree(root/'extension', extdir)
+shutil.copytree(root/'work/locale', extdir/'locale')
 # Only this private dbus-run-session and temporary settings database use unsafe mode.
 log = open(root/'dist/gnome-shell-test.log', 'w')
 mode = os.environ.get('AIRWAVE_TEST_SHELL_MODE', 'nested')
@@ -69,11 +76,12 @@ try:
     code = "(() => {const e=Main.extensionManager.lookup('"+uuid+"').stateObj;"
     code += 'e._cancel.cancel(); e._cancel=null; e._realRefresh=e._refresh; e._refresh=()=>{};'
     code += 'e._render('+json.dumps(snapshot)+');'
-    code += "Main.panel.statusArea.quickSettings.menu.open(); e._indicator.toggle.menu.open(); return {title:e._indicator.toggle.title,subtitle:e._indicator.toggle.subtitle,checked:e._indicator.toggle.checked};})()"
+    code += "Main.panel.statusArea.quickSettings.menu.open(); e._indicator.toggle.menu.open(); return {title:e._indicator.toggle.title,subtitle:e._indicator.toggle.subtitle,checked:e._indicator.toggle.checked,"
+    code += "actions:e._indicator.toggle.menu._getMenuItems().slice(-2).map(i=>i.label.text)};})()"
     result = evaluate(code)
-    assert result == {'title': 'Wi-Fi', 'subtitle': 'Workshop', 'checked': True}, result
+    assert result == {'title': 'Wi-Fi', 'subtitle': 'Workshop', 'checked': True, 'actions': actions}, result
     time.sleep(1)
-    image_path = str(root/'dist/airwave-quick-settings.png')
+    image_path = str(root/f'dist/airwave-quick-settings{suffix}.png')
     image_reply = conn.call_sync('org.gnome.Shell.Screenshot', '/org/gnome/Shell/Screenshot',
         'org.gnome.Shell.Screenshot', 'Screenshot', GLib.Variant('(bbs)', (False, False, image_path)),
         GLib.VariantType.new('(bs)'), Gio.DBusCallFlags.NONE, 5000, None).unpack()
@@ -89,7 +97,7 @@ try:
     if isinstance(version, GLib.Variant):
         version = version.unpack()
     assert version.split('.')[0] in json.load(open('extension/metadata.json'))['shell-version'], version
-    print(f'Real GNOME {version} extension enable/render/menu/disable/re-enable passed')
+    print(f'Real GNOME {version} extension enable/render/menu/disable/re-enable passed ({language})')
 finally:
     shell.terminate()
     try:

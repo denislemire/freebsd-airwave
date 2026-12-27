@@ -56,6 +56,7 @@ update-po:
 
 test: all $(BUILD)/test-ui
 	dbus-run-session -- $(PYTHON) tests/native.py
+	BUILD=$(BUILD) $(PYTHON) tests/i18n.py
 
 install: all
 	PREFIX=$(PREFIX) BUILD=$(BUILD) $(PYTHON) tools/install.py

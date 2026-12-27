@@ -1,0 +1,240 @@
+# Brazilian Portuguese translation for freebsd-airwave.
+# SPDX-License-Identifier: BSD-2-Clause
+msgid ""
+msgstr ""
+"Project-Id-Version: freebsd-airwave\n"
+"Report-Msgid-Bugs-To: https://github.com/denislemire/freebsd-airwave/issues\n"
+"POT-Creation-Date: 2026-12-26 20:54-0300\n"
+"PO-Revision-Date: 2026-12-26 20:54-0300\n"
+"Last-Translator: rclenzi <38884854+rclenzi@users.noreply.github.com>\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/app.c
+msgid "Joining network…"
+msgstr "Conectando à rede…"
+
+#: src/app.c
+#, c-format
+msgid "Join %s?"
+msgstr "Conectar a %s?"
+
+#: src/app.c
+msgid "Enter the Wi-Fi password."
+msgstr "Digite a senha do Wi-Fi."
+
+#: src/app.c
+msgid "This open network does not encrypt your traffic."
+msgstr "Esta rede aberta não criptografa seu tráfego."
+
+#: src/app.c
+msgid "Remember this network"
+msgstr "Lembrar desta rede"
+
+#: src/app.c
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/app.c
+msgid "Join Network"
+msgstr "Conectar"
+
+#: src/app.c
+msgid "Invalid wireless service response."
+msgstr "Resposta inválida do serviço de Wi-Fi."
+
+#: src/app.c
+#, c-format
+msgid "Connected to %s"
+msgstr "Conectado a %s"
+
+#: src/app.c
+msgid "Choose a network to connect"
+msgstr "Escolha uma rede para se conectar"
+
+#: src/app.c
+msgid "Showing latest available scan results."
+msgstr "Exibindo os resultados mais recentes disponíveis."
+
+#. Translators: These describe a network, as in "Saved · 5 GHz".
+#: src/app.c
+msgid "Connected"
+msgstr "Conectada"
+
+#: src/app.c
+msgid "Saved"
+msgstr "Salva"
+
+#: src/app.c
+msgid "Password protected"
+msgstr "Protegida por senha"
+
+#: src/app.c
+msgid "Open · traffic is not encrypted"
+msgstr "Aberta · o tráfego não é criptografado"
+
+#: src/app.c
+msgid "Security type not supported yet"
+msgstr "Tipo de segurança ainda não compatível"
+
+#: src/app.c
+msgid "6 GHz"
+msgstr "6 GHz"
+
+#: src/app.c
+msgid "5 GHz"
+msgstr "5 GHz"
+
+#: src/app.c
+msgid "2.4 GHz"
+msgstr "2,4 GHz"
+
+#: src/app.c
+msgid "Enter a different password"
+msgstr "Digitar outra senha"
+
+#: src/app.c
+msgid "No visible networks yet. Refresh to scan nearby Wi-Fi."
+msgstr "Nenhuma rede visível ainda. Atualize para buscar redes Wi-Fi próximas."
+
+#: src/app.c
+msgid "Wireless system bus unavailable."
+msgstr "O barramento do sistema não está disponível."
+
+#: src/app.c extension/extension.js
+msgid "Refresh networks"
+msgstr "Atualizar redes"
+
+#: src/app.c extension/extension.js
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/app.c
+msgid "Finding nearby networks…"
+msgstr "Procurando redes próximas…"
+
+#: src/app.c
+msgid "Nearby networks"
+msgstr "Redes próximas"
+
+#: src/service.c
+msgid "Wi-Fi access was not authorized."
+msgstr "O acesso ao Wi-Fi não foi autorizado."
+
+#: src/service.c
+msgid "A wireless operation is in progress."
+msgstr "Já há uma operação de Wi-Fi em andamento."
+
+#: src/backend.c
+msgid "Wireless control socket unavailable or request rejected."
+msgstr ""
+"O soquete de controle do Wi-Fi está indisponível ou a solicitação foi "
+"recusada."
+
+#: src/backend.c
+msgid "Unexpected wireless response."
+msgstr "Resposta inesperada do Wi-Fi."
+
+#: src/backend.c
+msgid "Cannot read private profile store."
+msgstr "Não foi possível ler os perfis de rede salvos."
+
+#: src/backend.c
+msgid "Invalid profile."
+msgstr "Perfil inválido."
+
+#: src/backend.c
+msgid "Invalid profile identifier."
+msgstr "Identificador de perfil inválido."
+
+#: src/backend.c
+msgid "Invalid saved profile."
+msgstr "Perfil salvo inválido."
+
+#: src/backend.c
+msgid "Cannot save private profile."
+msgstr "Não foi possível salvar o perfil de rede."
+
+#: src/backend.c
+msgid "Unsupported network name or security."
+msgstr "Nome de rede ou tipo de segurança não compatível."
+
+#: src/backend.c
+msgid "WPA2 requires an 8–63 character ASCII password."
+msgstr "O WPA2 exige uma senha de 8 a 63 caracteres ASCII."
+
+#: src/backend.c
+msgid "Network is no longer available."
+msgstr "A rede não está mais disponível."
+
+#: src/backend.c
+msgid "Enter the network password."
+msgstr "Digite a senha da rede."
+
+#: src/backend.c
+msgid "Password derivation failed."
+msgstr "Falha ao gerar a chave a partir da senha."
+
+#: src/backend.c
+msgid "Association timed out. Recovery requested."
+msgstr "Tempo esgotado ao conectar. O retorno à rede anterior foi solicitado."
+
+#: extension/extension.js
+msgid "Airwave for FreeBSD"
+msgstr "Airwave para FreeBSD"
+
+#: extension/extension.js
+msgid "Updating Wi-Fi…"
+msgstr "Atualizando o Wi-Fi…"
+
+#: extension/extension.js
+msgid "Service unavailable"
+msgstr "Serviço indisponível"
+
+#: extension/extension.js
+msgid "Open Airwave…"
+msgstr "Abrir o Airwave…"
+
+#: extension/extension.js
+msgid "Not connected"
+msgstr "Não conectado"
+
+#: extension/extension.js
+msgid "No nearby networks yet"
+msgstr "Nenhuma rede próxima ainda"
+
+#: extension/extension.js
+msgid "All networks…"
+msgstr "Todas as redes…"
+
+#: share/org.freebsd.Airwave.desktop
+msgid "Airwave"
+msgstr "Airwave"
+
+#: share/org.freebsd.Airwave.desktop
+msgid "Find your next connection"
+msgstr "Encontre sua próxima conexão"
+
+#: share/org.freebsd.Airwave.desktop
+msgid "Wi-Fi;Wireless;FreeBSD;Network;"
+msgstr "Wi-Fi;Wireless;FreeBSD;Rede;Sem fio;"
+
+#: share/org.freebsd.airwave.policy
+msgid "View nearby wireless networks"
+msgstr "Ver redes sem fio próximas"
+
+#: share/org.freebsd.airwave.policy
+msgid "Allow access to wireless network information"
+msgstr "Permitir o acesso às informações das redes sem fio"
+
+#: share/org.freebsd.airwave.policy
+msgid "Join a wireless network"
+msgstr "Conectar a uma rede sem fio"
+
+#: share/org.freebsd.airwave.policy
+msgid "Allow switching the wireless connection"
+msgstr "Permitir a troca da conexão sem fio"
