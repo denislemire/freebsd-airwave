@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quickSettings.js';
@@ -13,9 +13,9 @@ const PATH = '/org/freebsd/Airwave1';
 const PROGRAM = '%%PREFIX%%/bin/airwave';
 const Toggle = GObject.registerClass(class AirwaveToggle extends QuickMenuToggle {
     _init() {
-        super._init({title: 'Wi-Fi', subtitle: 'FreeBSD',
+        super._init({title: _('Wi-Fi'), subtitle: 'FreeBSD',
             iconName: 'network-wireless-symbolic', toggleMode: false});
-        this.menu.setHeader('network-wireless-symbolic', 'Wi-Fi', 'Airwave for FreeBSD');
+        this.menu.setHeader('network-wireless-symbolic', _('Wi-Fi'), _('Airwave for FreeBSD'));
         this.connect('clicked', () => this.menu.open());
     }
 });
@@ -66,12 +66,12 @@ export default class AirwaveExtension extends Extension {
                     this._render(data);
                 } catch (error) {
                     if (Gio.DBusError.get_remote_error(error) === `${BUS}.Busy`) {
-                        this._indicator.toggle.subtitle = 'Updating Wi-Fi…';
+                        this._indicator.toggle.subtitle = _('Updating Wi-Fi…');
                         return;
                     }
-                    this._indicator.toggle.subtitle = 'Service unavailable';
+                    this._indicator.toggle.subtitle = _('Service unavailable');
                     this._indicator.toggle.menu.removeAll();
-                    this._indicator.toggle.menu.addAction('Open Airwave…', () => this._launch());
+                    this._indicator.toggle.menu.addAction(_('Open Airwave…'), () => this._launch());
                 }
             });
     }
@@ -80,12 +80,12 @@ export default class AirwaveExtension extends Extension {
         const toggle = this._indicator.toggle;
         const connected = data.state === 'COMPLETED';
         toggle.checked = connected;
-        toggle.subtitle = connected ? data.ssid : 'Not connected';
+        toggle.subtitle = connected ? data.ssid : _('Not connected');
         this._indicator.icon.icon_name = connected ? 'network-wireless-signal-excellent-symbolic'
             : 'network-wireless-offline-symbolic';
         toggle.menu.removeAll();
         if (!data.networks.length) {
-            toggle.menu.addMenuItem(new PopupMenu.PopupMenuItem('No nearby networks yet', {reactive: false}));
+            toggle.menu.addMenuItem(new PopupMenu.PopupMenuItem(_('No nearby networks yet'), {reactive: false}));
         }
         for (const network of data.networks.slice(0, 10)) {
             const row = new PopupMenu.PopupImageMenuItem(network.name,
@@ -100,8 +100,8 @@ export default class AirwaveExtension extends Extension {
             toggle.menu.addMenuItem(row);
         }
         toggle.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        toggle.menu.addAction('Refresh networks', () => this._refresh(true));
-        toggle.menu.addAction('All networks…', () => this._launch());
+        toggle.menu.addAction(_('Refresh networks'), () => this._refresh(true));
+        toggle.menu.addAction(_('All networks…'), () => this._launch());
     }
 
     disable() {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: BSD-2-Clause
 #include "airwave.h"
 #include <adwaita.h>
+#include <glib/gi18n.h>
+#include <locale.h>
 #include <sys/resource.h>
+#define DOMAIN "freebsd-airwave"
 
 static GtkWindow *window;
 static AdwPreferencesGroup *group;
@@ -13,11 +16,24 @@ static gboolean pending;
 static void request(const char *, GVariant *);
 static void join(Json *, gboolean);
 
+static void init_translations(void) {
+  setlocale(LC_ALL, "");
+  bindtextdomain(DOMAIN, LOCALEDIR);
+  bind_textdomain_codeset(DOMAIN, "UTF-8");
+  textdomain(DOMAIN);
+}
+
+// The daemon does not know the user's language, so translate its messages here.
+// An empty msgid would return the catalog header.
+static const char *localized(const char *text) {
+  return *text ? _(text) : text;
+}
+
 static void refresh(void) { request("Snapshot", g_variant_new("(b)", TRUE)); }
 
 static void connect_network(Json *network, const char *password,
                             gboolean remember) {
-  gtk_label_set_text(message, "Joining network…");
+  gtk_label_set_text(message, _("Joining network…"));
   request("Connect",
           g_variant_new("(sssb)", string_field(network, "ssid_hex"),
                         string_field(network, "security"), password, remember));
@@ -61,11 +77,11 @@ static void join(Json *network, gboolean edit) {
   }
   gboolean secure = !strcmp(kind, "wpa2");
   g_autofree char *heading =
-      g_strdup_printf("Join %s?", string_field(network, "name"));
+      g_strdup_printf(_("Join %s?"), string_field(network, "name"));
   AdwMessageDialog *dialog = ADW_MESSAGE_DIALOG(adw_message_dialog_new(
       window, heading,
-      secure ? "Enter the Wi-Fi password."
-             : "This open network does not encrypt your traffic."));
+      secure ? _("Enter the Wi-Fi password.")
+             : _("This open network does not encrypt your traffic.")));
   adw_message_dialog_set_heading_use_markup(dialog, FALSE);
   Dialog *d = g_new0(Dialog, 1);
   d->network = json_object_get(network);
@@ -79,12 +95,12 @@ static void join(Json *network, gboolean edit) {
     g_signal_connect(entry, "changed", G_CALLBACK(password_changed), dialog);
   }
   d->remember = GTK_CHECK_BUTTON(
-      gtk_check_button_new_with_label("Remember this network"));
+      gtk_check_button_new_with_label(_("Remember this network")));
   gtk_check_button_set_active(d->remember, TRUE);
   gtk_box_append(box, GTK_WIDGET(d->remember));
   adw_message_dialog_set_extra_child(dialog, GTK_WIDGET(box));
-  adw_message_dialog_add_responses(dialog, "cancel", "Cancel", "join",
-                                   "Join Network", NULL);
+  adw_message_dialog_add_responses(dialog, "cancel", _("Cancel"), "join",
+                                   _("Join Network"), NULL);
   adw_message_dialog_set_response_appearance(dialog, "join",
                                              ADW_RESPONSE_SUGGESTED);
   adw_message_dialog_set_response_enabled(dialog, "join", !secure);
@@ -102,7 +118,7 @@ static void render(Json *view) {
   Json *networks = field(view, "networks");
   if (!json_object_is_type(networks, json_type_array) ||
       !string_field(view, "state") || !string_field(view, "ssid")) {
-    gtk_label_set_text(message, "Invalid wireless service response.");
+    gtk_label_set_text(message, _("Invalid wireless service response."));
     return;
   }
   for (guint i = 0; i < rows->len; i++)
@@ -110,14 +126,13 @@ static void render(Json *view) {
   g_ptr_array_set_size(rows, 0);
   g_autofree char *status =
       !strcmp(string_field(view, "state"), "COMPLETED")
-          ? g_strconcat("Connected to ", string_field(view, "ssid"), NULL)
-          : g_strdup("Choose a network to connect");
+          ? g_strdup_printf(_("Connected to %s"), string_field(view, "ssid"))
+          : g_strdup(_("Choose a network to connect"));
   g_autofree char *label =
-      g_strconcat(status,
-                  bool_field(view, "scan_requested")
-                      ? "\nShowing latest available scan results."
-                      : "",
-                  NULL);
+      bool_field(view, "scan_requested")
+          ? g_strconcat(status, "\n",
+                        _("Showing latest available scan results."), NULL)
+          : g_strdup(status);
   gtk_label_set_text(message, label);
   Json *selected = NULL;
   guint matches = 0;
@@ -131,16 +146,17 @@ static void render(Json *view) {
     gboolean connected = bool_field(n, "connected"),
              saved = bool_field(n, "saved");
     gboolean open = !strcmp(kind, "open"), secure = !strcmp(kind, "wpa2");
-    const char *detail = connected ? "Connected"
-                         : saved   ? "Saved"
-                         : secure  ? "Password protected"
-                         : open    ? "Open · traffic is not encrypted"
-                                   : "Security type not supported yet";
+    // Translators: These describe a network, as in "Saved · 5 GHz".
+    const char *detail = connected ? _("Connected")
+                         : saved   ? _("Saved")
+                         : secure  ? _("Password protected")
+                         : open    ? _("Open · traffic is not encrypted")
+                                   : _("Security type not supported yet");
     int freq = int_field(n, "frequency"), strength = int_field(n, "signal");
     g_autofree char *sub = g_strdup_printf("%s · %s", detail,
-                                           freq >= 5925   ? "6 GHz"
-                                           : freq >= 4900 ? "5 GHz"
-                                                          : "2.4 GHz");
+                                           freq >= 5925   ? _("6 GHz")
+                                           : freq >= 4900 ? _("5 GHz")
+                                                          : _("2.4 GHz"));
     g_autofree char *icon = g_strdup_printf(
         "network-wireless-signal-%s-symbolic", strength >= 75   ? "excellent"
                                                : strength >= 50 ? "good"
@@ -158,7 +174,7 @@ static void render(Json *view) {
                              : "network-wireless-encrypted-symbolic"));
     if (!connected && saved && secure) {
       GtkWidget *edit = gtk_button_new_from_icon_name("document-edit-symbolic");
-      gtk_widget_set_tooltip_text(edit, "Enter a different password");
+      gtk_widget_set_tooltip_text(edit, _("Enter a different password"));
       gtk_widget_set_valign(edit, GTK_ALIGN_CENTER);
       gtk_widget_add_css_class(edit, "flat");
       g_signal_connect(edit, "clicked", G_CALLBACK(edit_row), n);
@@ -179,7 +195,7 @@ static void render(Json *view) {
   }
   if (!rows->len)
     gtk_label_set_text(
-        message, "No visible networks yet. Refresh to scan nearby Wi-Fi.");
+        message, _("No visible networks yet. Refresh to scan nearby Wi-Fi."));
   target = NULL;
   if (matches == 1)
     join(selected, FALSE);
@@ -202,14 +218,14 @@ static void done(GObject *source, GAsyncResult *result, gpointer data) {
   set_pending(FALSE);
   if (!reply) {
     g_dbus_error_strip_remote_error(error);
-    gtk_label_set_text(message, error->message);
+    gtk_label_set_text(message, localized(error->message));
     return;
   }
   const char *text;
   g_variant_get(reply, "(&s)", &text);
   g_autoptr(Json) json = json_tokener_parse(text);
   if (!json_object_is_type(json, json_type_object))
-    gtk_label_set_text(message, "Invalid wireless service response.");
+    gtk_label_set_text(message, _("Invalid wireless service response."));
   else if (!strcmp(data, "Snapshot"))
     render(json);
   else
@@ -222,7 +238,7 @@ static void request(const char *method, GVariant *params) {
   if (pending)
     return;
   if (!connection) {
-    gtk_label_set_text(message, "Wireless system bus unavailable.");
+    gtk_label_set_text(message, _("Wireless system bus unavailable."));
     return;
   }
   set_pending(TRUE);
@@ -249,7 +265,7 @@ static void activate(GtkApplication *app) {
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
   AdwHeaderBar *header = ADW_HEADER_BAR(adw_header_bar_new());
   refresh_button = gtk_button_new_from_icon_name("view-refresh-symbolic");
-  gtk_widget_set_tooltip_text(refresh_button, "Refresh networks");
+  gtk_widget_set_tooltip_text(refresh_button, _("Refresh networks"));
   g_signal_connect_swapped(refresh_button, "clicked", G_CALLBACK(refresh),
                            NULL);
   adw_header_bar_pack_end(header, refresh_button);
@@ -260,10 +276,10 @@ static void activate(GtkApplication *app) {
   GtkWidget *icon = gtk_image_new_from_icon_name("network-wireless-symbolic");
   gtk_image_set_pixel_size(GTK_IMAGE(icon), 48);
   gtk_box_append(box, icon);
-  GtkWidget *title = gtk_label_new("Wi-Fi");
+  GtkWidget *title = gtk_label_new(_("Wi-Fi"));
   gtk_widget_add_css_class(title, "title-1");
   gtk_box_append(box, title);
-  message = GTK_LABEL(gtk_label_new("Finding nearby networks…"));
+  message = GTK_LABEL(gtk_label_new(_("Finding nearby networks…")));
   gtk_label_set_wrap(message, TRUE);
   gtk_label_set_xalign(message, 0);
   gtk_box_append(box, GTK_WIDGET(message));
@@ -271,7 +287,7 @@ static void activate(GtkApplication *app) {
   gtk_widget_set_visible(spinner, FALSE);
   gtk_box_append(box, spinner);
   group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
-  adw_preferences_group_set_title(group, "Nearby networks");
+  adw_preferences_group_set_title(group, _("Nearby networks"));
   gtk_box_append(box, GTK_WIDGET(group));
   rows = g_ptr_array_new();
   GtkWidget *scroller = gtk_scrolled_window_new();
@@ -294,6 +310,7 @@ int main(int argc, char **argv) {
   struct rlimit limit = {0, 0};
   if (setrlimit(RLIMIT_CORE, &limit))
     return 1;
+  init_translations();
   if (argc == 2 || argc == 3)
     target = argv[1];
   if (argc == 3)

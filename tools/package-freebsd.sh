@@ -22,7 +22,7 @@ EOF
 # Pin exact dependency versions from this native builder, not guessed ABI strings.
 python3.12 - <<'PY'
 import json, subprocess
-names = ['glib', 'json-c', 'gtk4', 'libadwaita', 'polkit', 'gnome-shell']
+names = ['gettext-runtime', 'glib', 'json-c', 'gtk4', 'libadwaita', 'polkit', 'gnome-shell']
 deps = {}
 for name in names:
     origin, version = subprocess.check_output(['pkg', 'query', '%o %v', name], text=True).strip().split()
